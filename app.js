@@ -8,7 +8,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   await muatDataObat();
   pulihkanInputTerakhir();
   hitungInfus();
+  hitungBolusCairan();
   hitungGCS();
+  hitungAPGAR();
   hitungIMT();
   renderRiwayat();
 
@@ -77,6 +79,8 @@ async function muatDataObat() {
           tipe: "rentang_kg",
           minMgKg: 10,
           maxMgKg: 15,
+          maxSekaliMg: 1000,
+          maxHarianMg: 4000,
           frekuensi: "Tiap 4–6 jam (Max 4x/hari)",
           sediaan: [
             { label: "Sirup 120 mg/5 mL", mgPerMl: 24, desimal: 1 },
@@ -126,7 +130,7 @@ function showToast(msg) {
   }, 2400);
 }
 
-// 1. DOSIS OBAT ANAK
+// 1. DOSIS OBAT ANAK + BATAS MAKSIMAL
 window.hitungObat = function hitungObat() {
   const bb = parseFloat(document.getElementById("bbAnak").value);
   const kode = document.getElementById("jenisObat").value;
@@ -148,6 +152,7 @@ window.hitungObat = function hitungObat() {
 
   let minMg = 0;
   let maxMg = 0;
+  let kenaBatasMaks = false;
 
   if (item.tipe === "rentang_kg") {
     minMg = bb * item.minMgKg;
@@ -156,6 +161,17 @@ window.hitungObat = function hitungObat() {
     const bagi = item.bagi || 3;
     minMg = (bb * item.minMgKgHari) / bagi;
     maxMg = (bb * item.maxMgKgHari) / bagi;
+  }
+
+  if (typeof item.maxSekaliMg === "number" && item.maxSekaliMg > 0) {
+    if (minMg > item.maxSekaliMg) {
+      minMg = item.maxSekaliMg;
+      kenaBatasMaks = true;
+    }
+    if (maxMg > item.maxSekaliMg) {
+      maxMg = item.maxSekaliMg;
+      kenaBatasMaks = true;
+    }
   }
 
   const teksMg =
@@ -189,6 +205,22 @@ window.hitungObat = function hitungObat() {
     </div>
   `;
 
+  if (item.maxSekaliMg || item.maxHarianMg) {
+    const infoBatas = [
+      item.maxSekaliMg ? `Max/kali: ${item.maxSekaliMg} mg` : null,
+      item.maxHarianMg ? `Max/hari: ${item.maxHarianMg} mg` : null
+    ]
+      .filter(Boolean)
+      .join(" • ");
+
+    html += `
+      <div class="result-item">
+        <span class="result-label">Batas Aman Referensi</span>
+        <span class="result-val">${infoBatas}${kenaBatasMaks ? " (Dibatasi)" : ""}</span>
+      </div>
+    `;
+  }
+
   box.innerHTML = html;
   if (sudahTampil) animasikanUlang(box);
 };
@@ -206,12 +238,13 @@ window.salinHasilObat = function salinHasilObat() {
   navigator.clipboard.writeText(teks).then(() => showToast("Hasil disalin ke clipboard"));
 };
 
-// 2. TETESAN INFUS
+// 2. TETESAN INFUS & BOLUS CAIRAN (20 mL/kg)
 window.hitungInfus = function hitungInfus() {
   const vol = parseFloat(document.getElementById("volInfus").value);
   const jam = parseFloat(document.getElementById("jamInfus").value);
   const faktor = parseInt(document.getElementById("faktorTetes").value, 10);
   const box = document.getElementById("hasilInfus");
+  if (!box) return;
 
   if (!vol || !jam || jam <= 0) {
     box.innerHTML = '<div class="result-label">Masukkan volume dan waktu yang valid.</div>';
@@ -228,17 +261,46 @@ window.hitungInfus = function hitungInfus() {
   animasikanUlang(box);
 };
 
-// 3. GCS
+window.hitungBolusCairan = function hitungBolusCairan() {
+  const bb = parseFloat(document.getElementById("bbBolus")?.value);
+  const durasiMenit = parseFloat(document.getElementById("durasiBolus")?.value) || 20;
+  const box = document.getElementById("hasilBolus");
+  if (!box) return;
+
+  if (!bb || bb <= 0 || durasiMenit <= 0) {
+    box.style.display = "none";
+    return;
+  }
+
+  const sudahTampil = box.style.display === "block";
+  box.style.display = "block";
+
+  const volumeMl = bb * 20;
+  const mlPerJam = (volumeMl / (durasiMenit / 60)).toFixed(1);
+  const tpmMakro = Math.round((volumeMl * 20) / durasiMenit);
+  const tpmMikro = Math.round((volumeMl * 60) / durasiMenit);
+
+  box.innerHTML = `
+    <div class="result-item"><span class="result-label">Volume Bolus (20 mL/kg)</span><span class="result-val">${Math.round(volumeMl)} mL</span></div>
+    <div class="result-item"><span class="result-label">Kecepatan Infus/Pump</span><span class="result-val">${mlPerJam} mL/jam</span></div>
+    <div class="result-item"><span class="result-label">Set Makro (20) / Mikro (60)</span><span class="result-val">${tpmMakro} / ${tpmMikro} tpm (${durasiMenit} mnt)</span></div>
+  `;
+  if (sudahTampil) animasikanUlang(box);
+};
+
+// 3. GCS & APGAR
 window.hitungGCS = function hitungGCS() {
-  const e = parseInt(document.getElementById("gcsE").value, 10);
-  const v = parseInt(document.getElementById("gcsV").value, 10);
-  const m = parseInt(document.getElementById("gcsM").value, 10);
+  const e = parseInt(document.getElementById("gcsE")?.value || "4", 10);
+  const v = parseInt(document.getElementById("gcsV")?.value || "5", 10);
+  const m = parseInt(document.getElementById("gcsM")?.value || "6", 10);
+  const box = document.getElementById("hasilGCS");
+  if (!box) return;
+
   const total = e + v + m;
   let ket = "Cedera Kepala Berat";
   if (total >= 14) ket = "Sadar Baik / Ringan";
   else if (total >= 9) ket = "Cedera Kepala Sedang";
 
-  const box = document.getElementById("hasilGCS");
   box.innerHTML = `
     <div class="result-item"><span class="result-label">Total Skor GCS</span><span class="result-val">${total} (E${e} V${v} M${m})</span></div>
     <div class="result-item"><span class="result-label">Interpretasi</span><span class="result-val">${ket}</span></div>
@@ -246,11 +308,29 @@ window.hitungGCS = function hitungGCS() {
   animasikanUlang(box);
 };
 
+window.hitungAPGAR = function hitungAPGAR() {
+  const ids = ["apgA", "apgP", "apgG", "apgAct", "apgR"];
+  const box = document.getElementById("hasilAPGAR");
+  if (!box || !document.getElementById("apgA")) return;
+
+  const total = ids.reduce((sum, id) => sum + parseInt(document.getElementById(id).value || "0", 10), 0);
+  let kondisi = "Asfiksia Berat";
+  if (total >= 7) kondisi = "Normal";
+  else if (total >= 4) kondisi = "Asfiksia Sedang";
+
+  box.innerHTML = `
+    <div class="result-item"><span class="result-label">Total Skor APGAR</span><span class="result-val">${total} / 10</span></div>
+    <div class="result-item"><span class="result-label">Kondisi Bayi</span><span class="result-val">${kondisi}</span></div>
+  `;
+  animasikanUlang(box);
+};
+
 // 4. IMT & HPL
 window.hitungIMT = function hitungIMT() {
-  const bb = parseFloat(document.getElementById("bbIMT").value);
-  const tbCm = parseFloat(document.getElementById("tbIMT").value);
+  const bb = parseFloat(document.getElementById("bbIMT")?.value);
+  const tbCm = parseFloat(document.getElementById("tbIMT")?.value);
   const box = document.getElementById("hasilIMT");
+  if (!box) return;
 
   if (!bb || !tbCm || tbCm <= 0) {
     box.style.display = "none";
@@ -273,8 +353,10 @@ window.hitungIMT = function hitungIMT() {
 };
 
 window.hitungHPL = function hitungHPL() {
-  const val = document.getElementById("hpht").value;
+  const val = document.getElementById("hpht")?.value;
   const box = document.getElementById("hasilHPL");
+  if (!box) return;
+
   if (!val) {
     box.style.display = "none";
     return;
