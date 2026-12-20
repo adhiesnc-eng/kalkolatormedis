@@ -1,11 +1,11 @@
 {
   "name": "Kalkulator Klinis PKM Sampanahan",
   "short_name": "Kalkulator PKM",
-  "description": "Alat bantu hitung dosis obat anak, infus, skor klinis, IMT, dan HPL untuk nakes UPTD Puskesmas Sampanahan",
+  "description": "Kalkulator klinis offline-first untuk UGD, Rawat Inap, dan pelayanan lapangan UPTD Puskesmas Sampanahan",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f1f5f9",
+  "background_color": "#eef4f6",
   "theme_color": "#0f766e",
   "orientation": "portrait-primary",
   "icons": [
