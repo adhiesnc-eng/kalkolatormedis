@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Klinis — UPTD Puskesmas Sampanahan</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="print-header">
+    <h2>UPTD PUSKESMAS SAMPANAHAN</h2>
+    <p>Ringkasan Perhitungan Klinis & Dosis Obat</p>
+  </div>
+
+  <header>
+    <h1>
+      <span>Kalkulator Klinis</span>
+      <span id="statusJaringan" class="status-pill">● MEMUAT</span>
+    </h1>
+    <p>UPTD Puskesmas Sampanahan — PWA Offline-First</p>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('obat', this)">💊 Dosis</button>
+    <button class="tab-btn" onclick="switchTab('infus', this)">💧 Infus</button>
+    <button class="tab-btn" onclick="switchTab('gcs', this)">🧠 GCS</button>
+    <button class="tab-btn" onclick="switchTab('imt', this)">⚖️ IMT</button>
+    <button class="tab-btn" onclick="switchTab('hpl', this)">🤰 HPL</button>
+    <button class="tab-btn" onclick="switchTab('riwayat', this)">🕒 Riwayat</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: DOSIS OBAT -->
+    <section id="tab-obat" class="tab-content active">
+      <div class="card">
+        <div class="card-title">Dosis Obat Anak (BB)</div>
+        <div class="row">
+          <div class="form-group">
+            <label for="bbAnak">Berat Badan (kg)</label>
+            <input type="number" id="bbAnak" step="0.1" placeholder="Contoh: 11.5" oninput="hitungObat()">
+          </div>
+          <div class="form-group">
+            <label for="jenisObat">Obat</label>
+            <select id="jenisObat" onchange="hitungObat()"></select>
+          </div>
+        </div>
+        <div id="hasilObat" class="result-box" style="display:none;"></div>
+        <button class="btn" onclick="simpanKeRiwayat()">💾 Simpan Riwayat (Lokal & Firebase)</button>
+        <button class="btn btn-outline" onclick="salinHasilObat()">📋 Salin untuk WA</button>
+        <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+        <div class="note">Selalu verifikasi kembali sediaan, usia, alergi, dan kondisi klinis pasien sebelum pemberian.</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INFUS -->
+    <section id="tab-infus" class="tab-content">
+      <div class="card">
+        <div class="card-title">Kalkulator Tetesan Infus</div>
+        <div class="row">
+          <div class="form-group">
+            <label for="volInfus">Volume (mL)</label>
+            <input type="number" id="volInfus" value="500" oninput="hitungInfus()">
+          </div>
+          <div class="form-group">
+            <label for="jamInfus">Waktu (Jam)</label>
+            <input type="number" id="jamInfus" value="8" step="0.5" oninput="hitungInfus()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="faktorTetes">Faktor Tetes</label>
+          <select id="faktorTetes" onchange="hitungInfus()">
+            <option value="20">Makro (20 tpm/mL)</option>
+            <option value="60">Mikro (60 tpm/mL)</option>
+            <option value="15">Darah (15 tpm/mL)</option>
+          </select>
+        </div>
+        <div id="hasilInfus" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GCS -->
+    <section id="tab-gcs" class="tab-content">
+      <div class="card">
+        <div class="card-title">Glasgow Coma Scale (GCS)</div>
+        <div class="form-group">
+          <label for="gcsE">Eye (Mata)</label>
+          <select id="gcsE" onchange="hitungGCS()">
+            <option value="4">4 - Spontan</option>
+            <option value="3">3 - Terhadap suara</option>
+            <option value="2">2 - Terhadap nyeri</option>
+            <option value="1">1 - Tidak ada respon</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="gcsV">Verbal (Suara)</label>
+          <select id="gcsV" onchange="hitungGCS()">
+            <option value="5">5 - Orientasi baik</option>
+            <option value="4">4 - Bingung / disorientasi</option>
+            <option value="3">3 - Kata-kata tidak tepat</option>
+            <option value="2">2 - Mengerang</option>
+            <option value="1">1 - Tidak ada respon</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="gcsM">Motorik (Gerak)</label>
+          <select id="gcsM" onchange="hitungGCS()">
+            <option value="6">6 - Ikut perintah</option>
+            <option value="5">5 - Melokalisir nyeri</option>
+            <option value="4">4 - Menarik / menghindar nyeri</option>
+            <option value="3">3 - Fleksi abnormal</option>
+            <option value="2">2 - Ekstensi abnormal</option>
+            <option value="1">1 - Tidak ada respon</option>
+          </select>
+        </div>
+        <div id="hasilGCS" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: IMT -->
+    <section id="tab-imt" class="tab-content">
+      <div class="card">
+        <div class="card-title">Indeks Massa Tubuh (IMT)</div>
+        <div class="row">
+          <div class="form-group">
+            <label for="bbIMT">Berat Badan (kg)</label>
+            <input type="number" id="bbIMT" step="0.1" placeholder="60" oninput="hitungIMT()">
+          </div>
+          <div class="form-group">
+            <label for="tbIMT">Tinggi Badan (cm)</label>
+            <input type="number" id="tbIMT" placeholder="165" oninput="hitungIMT()">
+          </div>
+        </div>
+        <div id="hasilIMT" class="result-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: HPL -->
+    <section id="tab-hpl" class="tab-content">
+      <div class="card">
+        <div class="card-title">HPL & Usia Kehamilan</div>
+        <div class="form-group">
+          <label for="hpht">Tanggal HPHT</label>
+          <input type="date" id="hpht" onchange="hitungHPL()">
+        </div>
+        <div id="hasilHPL" class="result-box" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: RIWAYAT -->
+    <section id="tab-riwayat" class="tab-content">
+      <div class="card">
+        <div class="card-title">Riwayat Perhitungan</div>
+        <div id="daftarRiwayat"></div>
+        <button class="btn btn-outline" onclick="sinkronkanAntreanFirebase()">🔄 Sinkronkan Antrean ke Firebase</button>
+        <button class="btn btn-danger-outline" onclick="bersihkanRiwayat()">🗑️ Hapus Riwayat Lokal</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script src="./storage.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
