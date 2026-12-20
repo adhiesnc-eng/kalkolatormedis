@@ -36,15 +36,23 @@
     <section id="tab-obat" class="tab-content active">
       <div class="card">
         <div class="card-title">Dosis Obat Anak (BB)</div>
+        <div class="form-group">
+          <label for="cariObat">Cari Obat (Opsional)</label>
+          <input type="text" id="cariObat" placeholder="Ketik nama obat: Paracetamol, Amoxicillin..." oninput="filterDropdownObat()">
+        </div>
         <div class="row">
           <div class="form-group">
             <label for="bbAnak">Berat Badan (kg)</label>
-            <input type="number" id="bbAnak" step="0.1" placeholder="Contoh: 11.5" oninput="hitungObat()">
+            <input type="number" id="bbAnak" step="0.1" min="0.5" max="150" placeholder="Contoh: 11.5" oninput="hitungObat()">
           </div>
           <div class="form-group">
             <label for="jenisObat">Obat</label>
             <select id="jenisObat" onchange="hitungObat()"></select>
           </div>
+        </div>
+        <div class="form-group">
+          <label for="catatanDosis">Catatan Unit / Keterangan (Opsional)</label>
+          <input type="text" id="catatanDosis" placeholder="Contoh: UGD / Rawat Inap / Demam">
         </div>
         <div id="hasilObat" class="result-box" style="display:none;"></div>
         <button class="btn" onclick="simpanKeRiwayat()">💾 Simpan Riwayat (Lokal & Firebase)</button>
@@ -238,6 +246,16 @@
         <div id="hasilHPL" class="result-box" style="display:none;"></div>
         <button class="btn btn-outline" onclick="salinHasilHPL()">📋 Salin Ringkasan HPL</button>
         <div class="note">Perhitungan kalender 280 hari (40 minggu) sejak HPHT. Konfirmasikan dengan USG/pemeriksaan klinis bila siklus haid tidak teratur.</div>
+      </div>
+    </section>
+
+    <!-- TAB 6: RIWAYAT -->
+    <section id="tab-riwayat" class="tab-content">
+      <div class="card">
+        <div class="card-title">Riwayat Perhitungan</div>
+        <div id="daftarRiwayat"></div>
+        <button class="btn btn-outline" onclick="sinkronkanAntreanFirebase()">🔄 Sinkronkan Antrean ke Firebase</button>
+        <button class="btn btn-danger-outline" onclick="bersihkanRiwayat()">🗑️ Hapus Riwayat Lokal</button>
       </div>
     </section>
   </main>
