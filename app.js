@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   hitungGCS();
   hitungAPGAR();
   hitungIMT();
+  hitungHPL();
   renderRiwayat();
 
   if (navigator.onLine) {
@@ -352,28 +353,124 @@ window.hitungIMT = function hitungIMT() {
   if (sudahTampil) animasikanUlang(box);
 };
 
+function mulaiTanggalLokal(dateInputVal) {
+  if (!dateInputVal) return null;
+  const [y, m, d] = String(dateInputVal).split("-").map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(y, m - 1, d, 0, 0, 0, 0);
+}
+
+function hariIniLokal() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+}
+
+function formatTanggalID(dateObj) {
+  return dateObj.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+}
+
+window.gantiModeHPL = function gantiModeHPL() {
+  const mode = document.getElementById("modeHPL")?.value || "hpht";
+  const wrapHPHT = document.getElementById("inputHPHTWrap");
+  const wrapUK = document.getElementById("inputUKWrap");
+  const tglPeriksa = document.getElementById("tglPeriksaHPL");
+
+  if (wrapHPHT) wrapHPHT.style.display = mode === "hpht" ? "block" : "none";
+  if (wrapUK) wrapUK.style.display = mode === "uk" ? "block" : "none";
+
+  if (mode === "uk" && tglPeriksa && !tglPeriksa.value) {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    tglPeriksa.value = `${yyyy}-${mm}-${dd}`;
+  }
+
+  hitungHPL();
+};
+
 window.hitungHPL = function hitungHPL() {
-  const val = document.getElementById("hpht")?.value;
   const box = document.getElementById("hasilHPL");
   if (!box) return;
 
-  if (!val) {
+  const mode = document.getElementById("modeHPL")?.value || "hpht";
+  const hariMs = 24 * 60 * 60 * 1000;
+  const today = hariIniLokal();
+
+  let hphtDate = null;
+
+  if (mode === "hpht") {
+    const val = document.getElementById("hpht")?.value;
+    if (!val) {
+      box.style.display = "none";
+      return;
+    }
+    hphtDate = mulaiTanggalLokal(val);
+  } else {
+    const mgg = parseInt(document.getElementById("ukMinggu")?.value || "", 10);
+    const hr = parseInt(document.getElementById("ukHari")?.value || "0", 10);
+    const acuanVal = document.getElementById("tglPeriksaHPL")?.value;
+    const acuanDate = mulaiTanggalLokal(acuanVal) || today;
+
+    if (Number.isNaN(mgg) || mgg < 0 || Number.isNaN(hr) || hr < 0 || hr > 6) {
+      box.style.display = "none";
+      return;
+    }
+
+    const totalHariUK = mgg * 7 + hr;
+    hphtDate = new Date(acuanDate.getTime() - totalHariUK * hariMs);
+  }
+
+  if (!hphtDate || Number.isNaN(hphtDate.getTime())) {
     box.style.display = "none";
     return;
   }
+
   const sudahTampil = box.style.display === "block";
   box.style.display = "block";
-  const hpht = new Date(val);
-  const hpl = new Date(hpht.getTime() + 280 * 24 * 60 * 60 * 1000);
-  const diffDays = Math.floor((new Date() - hpht) / (1000 * 60 * 60 * 24));
-  const mgg = Math.floor(diffDays / 7);
-  const hr = diffDays % 7;
+
+  const hplDate = new Date(hphtDate.getTime() + 280 * hariMs);
+  const atermMulai = new Date(hphtDate.getTime() + 37 * 7 * hariMs);
+  const atermAkhir = new Date(hphtDate.getTime() + 40 * 7 * hariMs);
+
+  const diffDays = Math.floor((today.getTime() - hphtDate.getTime()) / hariMs);
+  let ukTeks = "-";
+  let trimesterTeks = "-";
+
+  if (diffDays >= 0) {
+    const mggSekarang = Math.floor(diffDays / 7);
+    const hrSekarang = diffDays % 7;
+    ukTeks = `${mggSekarang} mgg ${hrSekarang} hr`;
+
+    if (mggSekarang < 14) trimesterTeks = "Trimester I (0–13 mgg)";
+    else if (mggSekarang < 28) trimesterTeks = "Trimester II (14–27 mgg)";
+    else trimesterTeks = "Trimester III (≥ 28 mgg)";
+  } else {
+    ukTeks = `Belum dimulai (${Math.abs(diffDays)} hr lagi)`;
+  }
 
   box.innerHTML = `
-    <div class="result-item"><span class="result-label">Perkiraan Lahir</span><span class="result-val">${hpl.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</span></div>
-    <div class="result-item"><span class="result-label">Usia Kehamilan</span><span class="result-val">${diffDays >= 0 ? `${mgg} mgg ${hr} hr` : "-"}</span></div>
+    <div class="result-item"><span class="result-label">Perkiraan Lahir (HPL)</span><span class="result-val">${formatTanggalID(hplDate)}</span></div>
+    <div class="result-item"><span class="result-label">Usia Kehamilan (Hari Ini)</span><span class="result-val">${ukTeks}</span></div>
+    <div class="result-item"><span class="result-label">Trimester</span><span class="result-val">${trimesterTeks}</span></div>
+    <div class="result-item"><span class="result-label">Rentang Aterm (37–40 mgg)</span><span class="result-val">${formatTanggalID(atermMulai)} – ${formatTanggalID(atermAkhir)}</span></div>
   `;
+
   if (sudahTampil) animasikanUlang(box);
+};
+
+window.salinHasilHPL = function salinHasilHPL() {
+  const box = document.getElementById("hasilHPL");
+  if (!box || box.style.display === "none") {
+    showToast("Hitung HPL terlebih dahulu!");
+    return;
+  }
+  const teks = "*Ringkasan HPL & Usia Kehamilan*\n" + box.innerText;
+  navigator.clipboard.writeText(teks).then(() => showToast("Ringkasan HPL disalin"));
 };
 
 // 5. RIWAYAT LOKAL + FIREBASE SYNC
