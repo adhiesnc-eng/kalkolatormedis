@@ -206,20 +206,38 @@
       <div class="card">
         <div class="card-title">HPL & Usia Kehamilan</div>
         <div class="form-group">
+          <label for="modeHPL">Mode Perhitungan</label>
+          <select id="modeHPL" onchange="gantiModeHPL()">
+            <option value="hpht">Dari Tanggal HPHT</option>
+            <option value="uk">Dari Usia Kehamilan (Minggu & Hari)</option>
+          </select>
+        </div>
+
+        <div id="inputHPHTWrap" class="form-group">
           <label for="hpht">Tanggal HPHT</label>
           <input type="date" id="hpht" onchange="hitungHPL()">
         </div>
-        <div id="hasilHPL" class="result-box" style="display:none;"></div>
-      </div>
-    </section>
 
-    <!-- TAB 6: RIWAYAT -->
-    <section id="tab-riwayat" class="tab-content">
-      <div class="card">
-        <div class="card-title">Riwayat Perhitungan</div>
-        <div id="daftarRiwayat"></div>
-        <button class="btn btn-outline" onclick="sinkronkanAntreanFirebase()">🔄 Sinkronkan Antrean ke Firebase</button>
-        <button class="btn btn-danger-outline" onclick="bersihkanRiwayat()">🗑️ Hapus Riwayat Lokal</button>
+        <div id="inputUKWrap" style="display:none;">
+          <div class="row">
+            <div class="form-group">
+              <label for="ukMinggu">Usia Kehamilan (Minggu)</label>
+              <input type="number" id="ukMinggu" min="0" max="42" placeholder="Contoh: 24" oninput="hitungHPL()">
+            </div>
+            <div class="form-group">
+              <label for="ukHari">Tambahan Hari (0–6)</label>
+              <input type="number" id="ukHari" min="0" max="6" value="0" oninput="hitungHPL()">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="tglPeriksaHPL">Tanggal Pemeriksaan / Acuan</label>
+            <input type="date" id="tglPeriksaHPL" onchange="hitungHPL()">
+          </div>
+        </div>
+
+        <div id="hasilHPL" class="result-box" style="display:none;"></div>
+        <button class="btn btn-outline" onclick="salinHasilHPL()">📋 Salin Ringkasan HPL</button>
+        <div class="note">Perhitungan kalender 280 hari (40 minggu) sejak HPHT. Konfirmasikan dengan USG/pemeriksaan klinis bila siklus haid tidak teratur.</div>
       </div>
     </section>
   </main>
