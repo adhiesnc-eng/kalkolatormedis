@@ -82,6 +82,7 @@ async function muatDataObat() {
           maxMgKg: 15,
           maxSekaliMg: 1000,
           maxHarianMg: 4000,
+          kaliPerHari: 4,
           frekuensi: "Tiap 4–6 jam (Max 4x/hari)",
           sediaan: [
             { label: "Sirup 120 mg/5 mL", mgPerMl: 24, desimal: 1 },
@@ -113,6 +114,32 @@ function isiDropdownObat() {
   hitungObat();
 }
 
+window.filterDropdownObat = function filterDropdownObat() {
+  const keyword = (document.getElementById("cariObat")?.value || "").trim().toLowerCase();
+  const select = document.getElementById("jenisObat");
+  if (!select) return;
+
+  const nilaiLama = select.value;
+  select.innerHTML = "";
+
+  const entries = Object.entries(dataObat).filter(
+    ([, item]) => !keyword || String(item.nama || "").toLowerCase().includes(keyword)
+  );
+
+  entries.forEach(([key, item]) => {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = item.nama;
+    select.appendChild(opt);
+  });
+
+  if (nilaiLama && entries.some(([k]) => k === nilaiLama)) {
+    select.value = nilaiLama;
+  }
+
+  hitungObat();
+};
+
 window.switchTab = function switchTab(tabId, btn) {
   document.querySelectorAll(".tab-content").forEach((el) => el.classList.remove("active"));
   document.querySelectorAll(".tab-btn").forEach((el) => el.classList.remove("active"));
@@ -131,7 +158,7 @@ function showToast(msg) {
   }, 2400);
 }
 
-// 1. DOSIS OBAT ANAK + BATAS MAKSIMAL
+// 1. DOSIS OBAT ANAK + BATAS MAKSIMAL PER KALI & HARIAN
 window.hitungObat = function hitungObat() {
   const bb = parseFloat(document.getElementById("bbAnak").value);
   const kode = document.getElementById("jenisObat").value;
@@ -153,7 +180,8 @@ window.hitungObat = function hitungObat() {
 
   let minMg = 0;
   let maxMg = 0;
-  let kenaBatasMaks = false;
+  let kenaBatasSekali = false;
+  let kenaBatasHarian = false;
 
   if (item.tipe === "rentang_kg") {
     minMg = bb * item.minMgKg;
@@ -167,11 +195,29 @@ window.hitungObat = function hitungObat() {
   if (typeof item.maxSekaliMg === "number" && item.maxSekaliMg > 0) {
     if (minMg > item.maxSekaliMg) {
       minMg = item.maxSekaliMg;
-      kenaBatasMaks = true;
+      kenaBatasSekali = true;
     }
     if (maxMg > item.maxSekaliMg) {
       maxMg = item.maxSekaliMg;
-      kenaBatasMaks = true;
+      kenaBatasSekali = true;
+    }
+  }
+
+  const kaliPerHari =
+    item.kaliPerHari ||
+    (item.tipe === "harian_bagi_2" ? 2 : item.tipe === "harian_bagi_3" ? 3 : 1);
+
+  let totalMinHari = minMg * kaliPerHari;
+  let totalMaxHari = maxMg * kaliPerHari;
+
+  if (typeof item.maxHarianMg === "number" && item.maxHarianMg > 0) {
+    if (totalMinHari > item.maxHarianMg) {
+      totalMinHari = item.maxHarianMg;
+      kenaBatasHarian = true;
+    }
+    if (totalMaxHari > item.maxHarianMg) {
+      totalMaxHari = item.maxHarianMg;
+      kenaBatasHarian = true;
     }
   }
 
@@ -180,10 +226,19 @@ window.hitungObat = function hitungObat() {
       ? `${Math.round(minMg)} mg / kali`
       : `${Math.round(minMg)} – ${Math.round(maxMg)} mg / kali`;
 
+  const teksHariMg =
+    Math.round(totalMinHari) === Math.round(totalMaxHari)
+      ? `${Math.round(totalMinHari)} mg / hari`
+      : `${Math.round(totalMinHari)} – ${Math.round(totalMaxHari)} mg / hari`;
+
   let html = `
     <div class="result-item">
       <span class="result-label">Dosis per Pemberian</span>
       <span class="result-val">${teksMg}</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">Estimasi Total / Hari (${kaliPerHari}x)</span>
+      <span class="result-val">${teksHariMg}${kenaBatasHarian ? " (Max)" : ""}</span>
     </div>
   `;
 
@@ -217,7 +272,7 @@ window.hitungObat = function hitungObat() {
     html += `
       <div class="result-item">
         <span class="result-label">Batas Aman Referensi</span>
-        <span class="result-val">${infoBatas}${kenaBatasMaks ? " (Dibatasi)" : ""}</span>
+        <span class="result-val">${infoBatas}${kenaBatasSekali || kenaBatasHarian ? " (Dibatasi)" : ""}</span>
       </div>
     `;
   }
@@ -484,8 +539,9 @@ window.simpanKeRiwayat = async function simpanKeRiwayat() {
     return;
   }
 
+  const catatan = (document.getElementById("catatanDosis")?.value || "").trim();
   const entry = StorageManager.tambahRiwayat({
-    judul: `${dataObat[kode]?.nama || kode} (BB ${bb} kg)`,
+    judul: `${dataObat[kode]?.nama || kode} (BB ${bb} kg)${catatan ? ` — ${catatan}` : ""}`,
     detail: box.innerText.replace(/\n+/g, " | "),
     synced: false
   });
