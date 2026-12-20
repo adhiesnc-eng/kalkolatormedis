@@ -33,7 +33,6 @@ body {
   min-height: 100dvh;
 }
 
-/* Header */
 header {
   background: linear-gradient(135deg, #0d9488 0%, var(--primary) 55%, var(--primary-dark) 100%);
   color: white;
@@ -82,7 +81,6 @@ header p {
   margin-top: 3px;
 }
 
-/* Navigasi Tab */
 .nav-tabs {
   display: flex;
   gap: 6px;
@@ -130,7 +128,6 @@ header p {
   transform: scale(0.96);
 }
 
-/* Kontainer & Kartu */
 .container {
   max-width: 600px;
   margin: 0 auto;
@@ -178,7 +175,6 @@ header p {
   border-bottom: 1px dashed rgba(15, 23, 42, 0.12);
 }
 
-/* Form Input */
 .form-group {
   margin-bottom: 12px;
 }
@@ -221,7 +217,6 @@ select:focus {
   gap: 10px;
 }
 
-/* Tombol */
 .btn {
   width: 100%;
   padding: 11px 14px;
@@ -259,7 +254,6 @@ select:focus {
   box-shadow: none;
 }
 
-/* Kotak Hasil */
 .result-box {
   background: linear-gradient(180deg, #f0fdfa 0%, #f8fafc 100%);
   border: 1px solid #99f6e4;
@@ -311,7 +305,6 @@ select:focus {
   font-variant-numeric: tabular-nums;
 }
 
-/* Badge & Riwayat */
 .badge-sync {
   display: inline-block;
   font-size: 0.7rem;
@@ -372,7 +365,6 @@ select:focus {
   border-left: 3px solid var(--warning);
 }
 
-/* Efek Hover Khusus Perangkat Pointer/PC */
 @media (hover: hover) and (pointer: fine) {
   .card:hover {
     transform: translateY(-2px);
@@ -395,7 +387,6 @@ select:focus {
   }
 }
 
-/* Toast Notifikasi */
 #toast {
   visibility: hidden;
   opacity: 0;
@@ -425,7 +416,6 @@ select:focus {
   transform: translate(-50%, 0);
 }
 
-/* Mode Cetak */
 .print-header {
   display: none;
 }
@@ -458,7 +448,6 @@ select:focus {
   }
 }
 
-/* Aksesibilitas / Hemat Daya */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
