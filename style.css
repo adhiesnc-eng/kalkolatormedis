@@ -1,15 +1,20 @@
 :root {
   --primary: #0f766e;
   --primary-dark: #115e59;
-  --bg: #f1f5f9;
+  --primary-soft: #ccfbf1;
+  --bg: #eef4f6;
   --card: #ffffff;
   --text: #0f172a;
   --muted: #64748b;
-  --border: #e2e8f0;
+  --border: rgba(15, 23, 42, 0.08);
   --danger: #dc2626;
   --warning: #d97706;
   --success: #059669;
-  --radius: 12px;
+  --radius: 18px;
+  --radius-control: 11px;
+  --ease-app: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 150ms;
+  --t-med: 240ms;
 }
 
 * {
@@ -21,20 +26,24 @@
 }
 
 body {
-  background-color: var(--bg);
+  background: radial-gradient(circle at top right, #e0f2fe 0%, var(--bg) 45%, #f8fafc 100%);
   color: var(--text);
-  padding-bottom: 84px;
-  line-height: 1.5;
+  padding-bottom: 88px;
+  line-height: 1.55;
+  min-height: 100dvh;
 }
 
+/* Header */
 header {
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  background: linear-gradient(135deg, #0d9488 0%, var(--primary) 55%, var(--primary-dark) 100%);
   color: white;
-  padding: 16px;
+  padding: 16px 16px 18px;
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 20px;
+  box-shadow: 0 8px 22px -6px rgba(15, 118, 110, 0.32);
 }
 
 header h1 {
@@ -48,11 +57,12 @@ header h1 {
 
 .status-pill {
   font-size: 0.72rem;
-  padding: 3px 9px;
+  padding: 3px 10px;
   border-radius: 999px;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.22);
   white-space: nowrap;
+  letter-spacing: 0.02em;
 }
 
 .status-pill.offline {
@@ -63,21 +73,26 @@ header h1 {
 .status-pill.online {
   background: #ecfdf5;
   color: var(--success);
+  animation: softPulse 2.4s ease-in-out infinite;
 }
 
 header p {
   font-size: 0.8rem;
   opacity: 0.92;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
+/* Navigasi Tab */
 .nav-tabs {
   display: flex;
-  background: white;
-  overflow-x: auto;
+  gap: 6px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
+  overflow-x: auto;
   position: sticky;
-  top: 66px;
+  top: 68px;
   z-index: 90;
   scrollbar-width: none;
 }
@@ -86,25 +101,36 @@ header p {
 }
 
 .tab-btn {
-  flex: 1;
-  min-width: 82px;
-  padding: 12px 8px;
-  border: none;
-  background: none;
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #f1f5f9;
   color: var(--muted);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  border-bottom: 3px solid transparent;
   white-space: nowrap;
+  transition:
+    transform var(--t-fast) var(--ease-app),
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    box-shadow var(--t-med) var(--ease-app),
+    color var(--t-fast) ease;
 }
 
 .tab-btn.active {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
-  background: #f0fdfa;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-color: rgba(15, 118, 110, 0.22);
+  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.14);
 }
 
+.tab-btn:active {
+  transform: scale(0.96);
+}
+
+/* Kontainer & Kartu */
 .container {
   max-width: 600px;
   margin: 0 auto;
@@ -114,28 +140,45 @@ header p {
 .tab-content {
   display: none;
 }
+
 .tab-content.active {
   display: block;
+  animation: tabEnter var(--t-med) var(--ease-app) both;
+}
+
+@keyframes tabEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .card {
   background: var(--card);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 17px;
   margin-bottom: 14px;
   border: 1px solid var(--border);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.11);
+  transition:
+    transform var(--t-med) var(--ease-app),
+    box-shadow var(--t-med) var(--ease-app);
 }
 
 .card-title {
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--primary-dark);
   margin-bottom: 12px;
   padding-bottom: 8px;
-  border-bottom: 1px dashed var(--border);
+  border-bottom: 1px dashed rgba(15, 23, 42, 0.12);
 }
 
+/* Form Input */
 .form-group {
   margin-bottom: 12px;
 }
@@ -152,18 +195,24 @@ input,
 select {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: var(--radius-control);
   font-size: 0.95rem;
   background: #f8fafc;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color var(--t-fast) ease,
+    box-shadow var(--t-fast) ease,
+    background-color var(--t-fast) ease;
 }
 
 input:focus,
 select:focus {
   outline: none;
   border-color: var(--primary);
-  background: white;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.14);
 }
 
 .row {
@@ -172,37 +221,64 @@ select:focus {
   gap: 10px;
 }
 
+/* Tombol */
 .btn {
   width: 100%;
-  padding: 11px 12px;
+  padding: 11px 14px;
   background: var(--primary);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  margin-top: 6px;
+  margin-top: 7px;
+  box-shadow: 0 4px 12px -3px rgba(15, 118, 110, 0.35);
+  transition:
+    transform var(--t-fast) var(--ease-app),
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    box-shadow var(--t-med) var(--ease-app);
+}
+
+.btn:active {
+  transform: scale(0.97);
 }
 
 .btn-outline {
   background: white;
   color: var(--primary);
-  border: 1px solid var(--primary);
+  border: 1.5px solid var(--primary);
+  box-shadow: none;
 }
 
 .btn-danger-outline {
   background: white;
   color: var(--danger);
-  border: 1px solid var(--danger);
+  border: 1.5px solid var(--danger);
+  box-shadow: none;
 }
 
+/* Kotak Hasil */
 .result-box {
-  background: #f0fdfa;
+  background: linear-gradient(180deg, #f0fdfa 0%, #f8fafc 100%);
   border: 1px solid #99f6e4;
-  border-radius: 10px;
-  padding: 14px;
+  border-left: 4px solid var(--primary);
+  border-radius: 14px;
+  padding: 14px 15px;
   margin-top: 12px;
+  animation: resultPop var(--t-med) var(--ease-app) both;
+}
+
+@keyframes resultPop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .result-item {
@@ -212,10 +288,14 @@ select:focus {
   gap: 8px;
   padding: 7px 0;
   border-bottom: 1px solid #ccfbf1;
+  animation: resultPop var(--t-fast) var(--ease-app) both;
 }
 .result-item:last-child {
   border-bottom: none;
 }
+.result-item:nth-child(2) { animation-delay: 25ms; }
+.result-item:nth-child(3) { animation-delay: 50ms; }
+.result-item:nth-child(4) { animation-delay: 75ms; }
 
 .result-label {
   font-size: 0.85rem;
@@ -224,17 +304,19 @@ select:focus {
 }
 
 .result-val {
-  font-size: 0.96rem;
+  font-size: 1.02rem;
   font-weight: 800;
   color: var(--primary-dark);
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
+/* Badge & Riwayat */
 .badge-sync {
   display: inline-block;
   font-size: 0.7rem;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
 }
 .badge-synced {
@@ -244,15 +326,31 @@ select:focus {
 .badge-pending {
   background: #fef3c7;
   color: #92400e;
+  animation: softPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes softPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.74;
+    transform: scale(0.97);
+  }
 }
 
 .history-item {
-  padding: 10px 12px;
+  padding: 11px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   margin-bottom: 8px;
   background: #f8fafc;
   font-size: 0.84rem;
+  transition:
+    transform var(--t-fast) var(--ease-app),
+    border-color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
 }
 
 .history-meta {
@@ -267,32 +365,67 @@ select:focus {
 .note {
   font-size: 0.75rem;
   color: var(--muted);
-  margin-top: 10px;
+  margin-top: 11px;
   background: #f8fafc;
-  padding: 8px 10px;
-  border-radius: 6px;
+  padding: 9px 11px;
+  border-radius: 10px;
   border-left: 3px solid var(--warning);
 }
 
+/* Efek Hover Khusus Perangkat Pointer/PC */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -14px rgba(15, 23, 42, 0.18);
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .tab-btn:not(.active):hover {
+    background: #e2e8f0;
+    color: var(--text);
+  }
+
+  .history-item:hover {
+    transform: translateX(2px);
+    border-color: rgba(15, 118, 110, 0.35);
+    background: #ffffff;
+  }
+}
+
+/* Toast Notifikasi */
 #toast {
   visibility: hidden;
+  opacity: 0;
   background: #1e293b;
   color: #fff;
   text-align: center;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 10px 16px;
   position: fixed;
   z-index: 999;
   left: 50%;
   bottom: 24px;
-  transform: translateX(-50%);
+  transform: translate(-50%, 14px);
   font-size: 0.85rem;
+  font-weight: 600;
   max-width: 90vw;
-}
-#toast.show {
-  visibility: visible;
+  box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.35);
+  transition:
+    opacity var(--t-med) var(--ease-app),
+    transform var(--t-med) var(--ease-app),
+    visibility var(--t-med);
 }
 
+#toast.show {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Mode Cetak */
 .print-header {
   display: none;
 }
@@ -322,5 +455,16 @@ select:focus {
     margin-bottom: 14px;
     border-bottom: 2px solid #000;
     padding-bottom: 8px;
+  }
+}
+
+/* Aksesibilitas / Hemat Daya */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
