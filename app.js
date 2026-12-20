@@ -48,6 +48,13 @@ function daftarkanServiceWorker() {
   }
 }
 
+function animasikanUlang(el) {
+  if (!el || el.style.display === "none") return;
+  el.style.animation = "none";
+  void el.offsetWidth;
+  el.style.animation = "";
+}
+
 async function muatDataObat() {
   const cached = StorageManager.getObatCache();
   if (cached) {
@@ -136,7 +143,9 @@ window.hitungObat = function hitungObat() {
     return;
   }
 
+  const sudahTampil = box.style.display === "block";
   box.style.display = "block";
+
   let minMg = 0;
   let maxMg = 0;
 
@@ -181,6 +190,7 @@ window.hitungObat = function hitungObat() {
   `;
 
   box.innerHTML = html;
+  if (sudahTampil) animasikanUlang(box);
 };
 
 window.salinHasilObat = function salinHasilObat() {
@@ -215,6 +225,7 @@ window.hitungInfus = function hitungInfus() {
     <div class="result-item"><span class="result-label">Tetesan</span><span class="result-val">${tpm} tpm</span></div>
     <div class="result-item"><span class="result-label">Kecepatan</span><span class="result-val">${mlPerJam} mL/jam</span></div>
   `;
+  animasikanUlang(box);
 };
 
 // 3. GCS
@@ -227,10 +238,12 @@ window.hitungGCS = function hitungGCS() {
   if (total >= 14) ket = "Sadar Baik / Ringan";
   else if (total >= 9) ket = "Cedera Kepala Sedang";
 
-  document.getElementById("hasilGCS").innerHTML = `
+  const box = document.getElementById("hasilGCS");
+  box.innerHTML = `
     <div class="result-item"><span class="result-label">Total Skor GCS</span><span class="result-val">${total} (E${e} V${v} M${m})</span></div>
     <div class="result-item"><span class="result-label">Interpretasi</span><span class="result-val">${ket}</span></div>
   `;
+  animasikanUlang(box);
 };
 
 // 4. IMT & HPL
@@ -243,6 +256,7 @@ window.hitungIMT = function hitungIMT() {
     box.style.display = "none";
     return;
   }
+  const sudahTampil = box.style.display === "block";
   box.style.display = "block";
   const tbM = tbCm / 100;
   const imt = bb / (tbM * tbM);
@@ -255,6 +269,7 @@ window.hitungIMT = function hitungIMT() {
     <div class="result-item"><span class="result-label">IMT</span><span class="result-val">${imt.toFixed(1)} kg/m²</span></div>
     <div class="result-item"><span class="result-label">Kategori</span><span class="result-val">${status}</span></div>
   `;
+  if (sudahTampil) animasikanUlang(box);
 };
 
 window.hitungHPL = function hitungHPL() {
@@ -264,6 +279,7 @@ window.hitungHPL = function hitungHPL() {
     box.style.display = "none";
     return;
   }
+  const sudahTampil = box.style.display === "block";
   box.style.display = "block";
   const hpht = new Date(val);
   const hpl = new Date(hpht.getTime() + 280 * 24 * 60 * 60 * 1000);
@@ -275,6 +291,7 @@ window.hitungHPL = function hitungHPL() {
     <div class="result-item"><span class="result-label">Perkiraan Lahir</span><span class="result-val">${hpl.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</span></div>
     <div class="result-item"><span class="result-label">Usia Kehamilan</span><span class="result-val">${diffDays >= 0 ? `${mgg} mgg ${hr} hr` : "-"}</span></div>
   `;
+  if (sudahTampil) animasikanUlang(box);
 };
 
 // 5. RIWAYAT LOKAL + FIREBASE SYNC
@@ -333,7 +350,9 @@ window.tarikRiwayatCloud = async function tarikRiwayatCloud() {
     if (!cloudList.length) return;
 
     const pending = StorageManager.getBelumSync();
-    const merged = [...pending, ...cloudList];
+    const existingIds = new Set(pending.map((p) => p.id));
+    const filteredCloud = cloudList.filter((c) => !existingIds.has(c.id));
+    const merged = [...pending, ...filteredCloud];
     StorageManager.setRiwayat(merged);
     renderRiwayat();
   } catch (e) {}
