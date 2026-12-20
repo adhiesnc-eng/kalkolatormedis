@@ -1,0 +1,55 @@
+{
+  "pct": {
+    "nama": "Paracetamol",
+    "tipe": "rentang_kg",
+    "minMgKg": 10,
+    "maxMgKg": 15,
+    "frekuensi": "Tiap 4–6 jam (Max 4x/hari)",
+    "sediaan": [
+      { "label": "Sirup 120 mg/5 mL", "mgPerMl": 24, "desimal": 1 },
+      { "label": "Drop 100 mg/mL", "mgPerMl": 100, "desimal": 2 }
+    ]
+  },
+  "ibu": {
+    "nama": "Ibuprofen",
+    "tipe": "rentang_kg",
+    "minMgKg": 5,
+    "maxMgKg": 10,
+    "frekuensi": "Tiap 6–8 jam (Sesudah makan)",
+    "sediaan": [
+      { "label": "Sirup 100 mg/5 mL", "mgPerMl": 20, "desimal": 1 }
+    ]
+  },
+  "amox": {
+    "nama": "Amoxicillin",
+    "tipe": "harian_bagi_3",
+    "minMgKgHari": 25,
+    "maxMgKgHari": 50,
+    "bagi": 3,
+    "frekuensi": "3x sehari (Tiap 8 jam)",
+    "sediaan": [
+      { "label": "Sirup 125 mg/5 mL", "mgPerMl": 25, "desimal": 1 }
+    ]
+  },
+  "cefix": {
+    "nama": "Cefixime",
+    "tipe": "harian_bagi_2",
+    "minMgKgHari": 8,
+    "maxMgKgHari": 8,
+    "bagi": 2,
+    "frekuensi": "2x sehari (Tiap 12 jam)",
+    "sediaan": [
+      { "label": "Sirup 100 mg/5 mL", "mgPerMl": 20, "desimal": 1 }
+    ]
+  },
+  "cet": {
+    "nama": "Cetirizine",
+    "tipe": "rentang_kg",
+    "minMgKg": 0.25,
+    "maxMgKg": 0.25,
+    "frekuensi": "1x sehari (atau bagi 2 dosis)",
+    "sediaan": [
+      { "label": "Sirup 5 mg/5 mL", "mgPerMl": 1, "desimal": 1 }
+    ]
+  }
+}
