@@ -25,7 +25,7 @@
   <nav class="nav-tabs">
     <button class="tab-btn active" onclick="switchTab('obat', this)">💊 Dosis</button>
     <button class="tab-btn" onclick="switchTab('infus', this)">💧 Infus</button>
-    <button class="tab-btn" onclick="switchTab('gcs', this)">🧠 GCS</button>
+    <button class="tab-btn" onclick="switchTab('gcs', this)">🧠 GCS & APGAR</button>
     <button class="tab-btn" onclick="switchTab('imt', this)">⚖️ IMT</button>
     <button class="tab-btn" onclick="switchTab('hpl', this)">🤰 HPL</button>
     <button class="tab-btn" onclick="switchTab('riwayat', this)">🕒 Riwayat</button>
@@ -54,7 +54,7 @@
       </div>
     </section>
 
-    <!-- TAB 2: INFUS -->
+    <!-- TAB 2: INFUS & BOLUS CAIRAN -->
     <section id="tab-infus" class="tab-content">
       <div class="card">
         <div class="card-title">Kalkulator Tetesan Infus</div>
@@ -78,9 +78,25 @@
         </div>
         <div id="hasilInfus" class="result-box"></div>
       </div>
+
+      <div class="card">
+        <div class="card-title">Bolus Cairan Cepat (20 mL/kgBB)</div>
+        <div class="row">
+          <div class="form-group">
+            <label for="bbBolus">Berat Badan (kg)</label>
+            <input type="number" id="bbBolus" step="0.1" placeholder="Contoh: 10" oninput="hitungBolusCairan()">
+          </div>
+          <div class="form-group">
+            <label for="durasiBolus">Durasi Pemberian (Menit)</label>
+            <input type="number" id="durasiBolus" value="20" min="5" step="5" oninput="hitungBolusCairan()">
+          </div>
+        </div>
+        <div id="hasilBolus" class="result-box" style="display:none;"></div>
+        <div class="note">Kecepatan bolus infus/syringe disesuaikan kondisi klinis & instruksi dokter jaga.</div>
+      </div>
     </section>
 
-    <!-- TAB 3: GCS -->
+    <!-- TAB 3: GCS & APGAR -->
     <section id="tab-gcs" class="tab-content">
       <div class="card">
         <div class="card-title">Glasgow Coma Scale (GCS)</div>
@@ -115,6 +131,55 @@
           </select>
         </div>
         <div id="hasilGCS" class="result-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Skor APGAR (Bayi Baru Lahir)</div>
+        <div class="row">
+          <div class="form-group">
+            <label for="apgA">Appearance (Warna)</label>
+            <select id="apgA" onchange="hitungAPGAR()">
+              <option value="2">2 - Seluruh tubuh merah</option>
+              <option value="1">1 - Ekstremitas biru</option>
+              <option value="0">0 - Biru / pucat</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="apgP">Pulse (Nadi)</label>
+            <select id="apgP" onchange="hitungAPGAR()">
+              <option value="2">2 - &gt; 100 x/menit</option>
+              <option value="1">1 - &lt; 100 x/menit</option>
+              <option value="0">0 - Tidak ada</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label for="apgG">Grimace (Refleks)</label>
+            <select id="apgG" onchange="hitungAPGAR()">
+              <option value="2">2 - Menangis kuat / batuk</option>
+              <option value="1">1 - Meringis</option>
+              <option value="0">0 - Tidak ada respon</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="apgAct">Activity (Tonus)</label>
+            <select id="apgAct" onchange="hitungAPGAR()">
+              <option value="2">2 - Gerak aktif</option>
+              <option value="1">1 - Fleksi sedikit</option>
+              <option value="0">0 - Lemas / lunglai</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="apgR">Respiration (Napas)</label>
+          <select id="apgR" onchange="hitungAPGAR()">
+            <option value="2">2 - Menangis kuat / teratur</option>
+            <option value="1">1 - Lemah / tidak teratur</option>
+            <option value="0">0 - Tidak bernapas</option>
+          </select>
+        </div>
+        <div id="hasilAPGAR" class="result-box"></div>
       </div>
     </section>
 
