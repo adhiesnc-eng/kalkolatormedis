@@ -1,4 +1,4 @@
-const CACHE_NAME = "pkm-sampanahan-klinis-v1.1.1";
+const CACHE_NAME = "pkm-sampanahan-klinis-v1.2.0";
 const ASSETS = [
   "./",
   "./index.html",
@@ -32,7 +32,6 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
 
-  // Jangan intersep request ke Firebase/Firestore
   if (
     url.hostname.includes("firestore.googleapis.com") ||
     url.hostname.includes("firebase") ||
